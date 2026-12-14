@@ -1,0 +1,242 @@
+openapi: 3.1.0
+info:
+  title: Vaulta API
+  version: "1.0"
+  summary: Programmatic access to your Vaulta account.
+  description: |
+    The Vaulta API gives you programmatic access to your Vaulta account. This version covers
+    **exchange rates**: the buy and sell rates Vaulta currently offers its customers. More of the
+    API will be documented here as it opens up; everything on this page works today.
+
+    ## Environments
+
+    | Environment | Base URL | Dashboard (for API keys) | Key prefix |
+    |---|---|---|---|
+    | Live | `https://api.vaulta.digital/v1` | `https://dashboard.vaulta.digital` | `vlt_live_` |
+    | Sandbox | `https://api-sandbox.vaulta.digital/v1` | `https://yghsfrontend.vaulta.digital` | `vlt_test_` |
+
+    The two environments are completely separate: a live key doesn't work in the sandbox, and a
+    sandbox key doesn't work on live. Build and test against the sandbox first. Sandbox rates come
+    from the same pricing source as live but may be configured differently, so never use them for
+    real business decisions. **Try it** on this page calls the sandbox only.
+
+    ## Authentication
+
+    Every request needs an API key, sent in the `X-API-Key` header.
+
+    To get a key, sign in to the dashboard for the environment you want, open **Api Keys** and
+    choose **Create**. The full key is shown **once**, when you create it: copy it somewhere safe,
+    such as your secrets manager. Vaulta stores only a fingerprint of it and can't show it again.
+
+    - A key lasts **one year** from when it was created. The dashboard shows its expiry date.
+    - You can delete a key at any time in **Api Keys**. It stops working at once.
+    - Keep keys on your server. Never put a key in a website, mobile app or public repository:
+      anyone who has it can call the API as you. If a key may have leaked, delete it and create a
+      new one.
+
+    A missing, wrong, deleted or expired key gets `401 Unauthorized`.
+
+    ## Errors
+
+    Errors use standard HTTP status codes, with a JSON body holding `detail`:
+
+    ```json
+    { "detail": "Invalid, disabled or expired API key" }
+    ```
+
+    | Status | Meaning |
+    |---|---|
+    | `200` | Success |
+    | `401` | No API key, or the key is wrong, deleted or expired |
+    | `404` | Nothing matches, such as a pair Vaulta doesn't quote |
+    | `422` | A parameter is invalid. `detail` may be a list describing each problem |
+    | `429` | Too many requests: see Rate limits |
+    | `5xx` | Something went wrong at Vaulta. Retry after a short wait |
+
+    ## Rate limits
+
+    Each API key may make **60 requests a minute**. Past that, requests get
+    `429 Too Many Requests` with a `Retry-After` header giving the number of seconds until you can
+    call again.
+
+    Rates are refreshed every few minutes, so there is no benefit in polling faster than about
+    once a minute. If several of your systems need rates, fetch them once and share the result.
+
+    ## Changelog
+
+    | Date | Change |
+    |---|---|
+    | 2026-12-14 | Exchange rates (`GET /v1/rates`). Earlier drafts of these docs described endpoints that were never released and have been removed. |
+servers:
+  - url: https://api.vaulta.digital/v1
+    description: Live
+  - url: https://api-sandbox.vaulta.digital/v1
+    description: Sandbox
+security:
+  - ApiKey: []
+tags:
+  - name: Exchange rates
+    description: |
+      Vaulta quotes a **buy** and a **sell** rate for each currency pair, from your point of view
+      as the customer:
+
+      - **buy**: what you pay, in the quote currency, for 1 unit of the base currency
+      - **sell**: what you receive, in the quote currency, for 1 unit of the base currency
+
+      For `USDT/GHS`, `"buy": "12.6250"` means 1 USDT costs GHS 12.6250, and `"sell": "11.8800"`
+      means you get GHS 11.88 for each USDT you sell. `buy` is always at least `sell`.
+
+      Rates are **indicative**: they show current pricing and are not a binding offer to trade at
+      that rate.
+paths:
+  /rates:
+    get:
+      operationId: listRates
+      tags: [Exchange rates]
+      summary: List rates
+      description: |
+        The current rate for every pair Vaulta quotes, or for one pair with `pair`.
+
+        Each rate carries `updated_at`, when Vaulta last priced it, and `stale`. When `stale` is
+        `true`, Vaulta hasn't been able to update the rate recently: show it as out of date or
+        don't use it. When a pair has no rate at all, `buy` and `sell` are `null` and `stale` is
+        `true`.
+
+        Prices are decimal strings with 4 decimal places. Parse them as decimals, not
+        floating-point numbers, so you don't lose precision. Times are ISO 8601 in UTC.
+      parameters:
+        - name: pair
+          in: query
+          required: false
+          description: |
+            One pair, written `BASE-QUOTE` (`USDT-GHS`) or `BASE/QUOTE` (URL-encoded). Case
+            doesn't matter. Leave it out for every pair.
+          schema:
+            type: string
+            maxLength: 21
+            example: USDT-GHS
+      responses:
+        "200":
+          description: The rates.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RateList"
+              example:
+                data:
+                  - pair: USDT/GHS
+                    base_currency: USDT
+                    quote_currency: GHS
+                    buy: "12.6250"
+                    sell: "11.8800"
+                    updated_at: "2026-12-14T10:12:40.512093+00:00"
+                    stale: false
+                count: 1
+                as_of: "2026-12-14T10:15:02.118374+00:00"
+        "401":
+          description: No API key, or the key is wrong, deleted or expired.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                detail: Invalid, disabled or expired API key
+        "404":
+          description: "`pair` isn't one Vaulta quotes."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                detail: No rate for BTC/GHS
+        "422":
+          description: "`pair` isn't two currency codes."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                detail: Pair must be two currency codes, e.g. USDT/GHS
+        "429":
+          description: Over 60 requests a minute with this key.
+          headers:
+            Retry-After:
+              description: Seconds until you can call again.
+              schema:
+                type: integer
+                example: 23
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                detail: Rate limit is 60 requests a minute. Try again shortly.
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: |
+        Your API key from the dashboard's **Api Keys** page. Live keys start `vlt_live_`, sandbox
+        keys `vlt_test_`.
+  schemas:
+    RateList:
+      type: object
+      required: [data, count, as_of]
+      properties:
+        data:
+          type: array
+          description: One entry per pair, sorted by pair.
+          items:
+            $ref: "#/components/schemas/Rate"
+        count:
+          type: integer
+          description: How many entries `data` holds.
+          example: 1
+        as_of:
+          type: string
+          format: date-time
+          description: When this response was made (UTC).
+    Rate:
+      type: object
+      required: [pair, base_currency, quote_currency, buy, sell, updated_at, stale]
+      properties:
+        pair:
+          type: string
+          description: The pair, as `BASE/QUOTE`.
+          example: USDT/GHS
+        base_currency:
+          type: string
+          description: The currency being bought or sold.
+          example: USDT
+        quote_currency:
+          type: string
+          description: The currency prices are in.
+          example: GHS
+        buy:
+          type: [string, "null"]
+          description: What you pay, in the quote currency, for 1 unit of the base currency. `null` if there's no rate.
+          example: "12.6250"
+        sell:
+          type: [string, "null"]
+          description: What you receive, in the quote currency, for 1 unit of the base currency. `null` if there's no rate.
+          example: "11.8800"
+        updated_at:
+          type: [string, "null"]
+          format: date-time
+          description: When the rate was last updated (UTC).
+        stale:
+          type: boolean
+          description: "`true` when the rate is out of date or missing: don't rely on it."
+    Error:
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          description: What went wrong. A list for some `422` validation errors.
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: object

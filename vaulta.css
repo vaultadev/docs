@@ -1,0 +1,64 @@
+/* Vaulta colours for Scalar (same palette as the dashboard and payment pages). */
+:root {
+  --vaulta-accent: #fef3c7;
+  --vaulta-accent-strong: #f3d57a;
+  --scalar-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --scalar-font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --scalar-radius: 8px;
+  --scalar-radius-lg: 12px;
+}
+.light-mode {
+  --scalar-background-1: #fcfcfb;
+  --scalar-background-2: #f3f3f0;
+  --scalar-background-3: #e9e8e2;
+  --scalar-background-accent: #fef3c7;
+  --scalar-color-1: #0b0b0b;
+  --scalar-color-2: #52514e;
+  --scalar-color-3: #898781;
+  --scalar-color-accent: #92400e;
+  --scalar-border-color: rgba(11, 11, 11, 0.1);
+  --scalar-button-1: #0b0b0b;
+  --scalar-button-1-color: #ffffff;
+  --scalar-button-1-hover: #2a2a28;
+  --scalar-sidebar-item-active-background: #fef3c7;
+  --scalar-sidebar-color-active: #0b0b0b;
+}
+.dark-mode {
+  --scalar-background-1: #0d0d0d;
+  --scalar-background-2: #1a1a19;
+  --scalar-background-3: #222220;
+  --scalar-background-accent: rgba(254, 243, 199, 0.12);
+  --scalar-color-1: #ffffff;
+  --scalar-color-2: #c3c2b7;
+  --scalar-color-3: #898781;
+  --scalar-color-accent: #fef3c7;
+  --scalar-border-color: rgba(255, 255, 255, 0.1);
+  --scalar-button-1: #fef3c7;
+  --scalar-button-1-color: #0b0b0b;
+  --scalar-button-1-hover: #fde68a;
+  --scalar-sidebar-item-active-background: rgba(254, 243, 199, 0.12);
+  --scalar-sidebar-color-active: #fef3c7;
+}
+html, body { margin: 0; }
+body { background: #0d0d0d; }
+.vaulta-bar {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 10px 20px; background: #0d0d0d; color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font: 500 14px/1.4 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+.vaulta-logo { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; font-size: 17px; }
+.vaulta-logo b {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
+  background: var(--vaulta-accent); color: #0b0b0b; font-size: 15px;
+}
+.vaulta-logo span { color: #898781; font-weight: 500; }
+.vaulta-bar nav { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.vaulta-bar nav a { color: #c3c2b7; text-decoration: none; padding: 8px 12px; border-radius: 8px; }
+.vaulta-bar nav a:hover { background: #1a1a19; color: #fff; }
+.vaulta-bar a:focus-visible { outline: 2px solid var(--vaulta-accent-strong); outline-offset: 2px; }
+.vaulta-noscript { color: #fff; padding: 24px; font-family: system-ui, sans-serif; }
+.vaulta-noscript a { color: var(--vaulta-accent); }
+/* Scalar's API-key box shows a joke placeholder ("ALL YOUR BASE..." in base64); hide it so
+   customers don't mistake it for a real key. */
+input[placeholder^="QUxMIFlPVVIg"]::placeholder { color: transparent; }
