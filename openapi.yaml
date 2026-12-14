@@ -60,14 +60,16 @@ info:
     `429 Too Many Requests` with a `Retry-After` header giving the number of seconds until you can
     call again.
 
-    Rates are refreshed every few minutes, so there is no benefit in polling faster than about
-    once a minute. If several of your systems need rates, fetch them once and share the result.
+    Rates priced from the market are refreshed every few minutes; rates Vaulta sets by hand (for
+    example GHS pairs) change only when Vaulta updates them, so `updated_at` can be hours old and
+    the rate still current. Either way there is no benefit in polling faster than about once a
+    minute. If several of your systems need rates, fetch them once and share the result.
 
     ## Changelog
 
     | Date | Change |
     |---|---|
-    | 2026-12-14 | Exchange rates (`GET /v1/rates`). Earlier drafts of these docs described endpoints that were never released and have been removed. |
+    | 2026-12-14 | Exchange rates (`GET /v1/rates`). |
 servers:
   - url: https://api.vaulta.digital/v1
     description: Live
@@ -84,8 +86,11 @@ tags:
       - **buy**: what you pay, in the quote currency, for 1 unit of the base currency
       - **sell**: what you receive, in the quote currency, for 1 unit of the base currency
 
-      For `USDT/GHS`, `"buy": "12.6250"` means 1 USDT costs GHS 12.6250, and `"sell": "11.8800"`
-      means you get GHS 11.88 for each USDT you sell. `buy` is always at least `sell`.
+      For `USDT/GHS`, `"buy": "12.6000"` means 1 USDT costs GHS 12.60, and `"sell": "12.3000"`
+      means you get GHS 12.30 for each USDT you sell. `buy` is always at least `sell`.
+
+      **For now Vaulta only buys USDT from customers**: you can sell at the `sell` rate, but buying
+      USDT from Vaulta isn't offered yet. `buy` is published for reference.
 
       Rates are **indicative**: they show current pricing and are not a binding offer to trade at
       that rate.
@@ -128,8 +133,8 @@ paths:
                   - pair: USDT/GHS
                     base_currency: USDT
                     quote_currency: GHS
-                    buy: "12.6250"
-                    sell: "11.8800"
+                    buy: "12.6000"
+                    sell: "12.3000"
                     updated_at: "2026-12-14T10:12:40.512093+00:00"
                     stale: false
                 count: 1
@@ -140,8 +145,15 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-              example:
-                detail: Invalid, disabled or expired API key
+              examples:
+                no_key:
+                  summary: No X-API-Key header
+                  value:
+                    detail: Send your API key in the X-API-Key header
+                bad_key:
+                  summary: Key is wrong, switched off or expired
+                  value:
+                    detail: Invalid, disabled or expired API key
         "404":
           description: "`pair` isn't one Vaulta quotes."
           content:
@@ -217,12 +229,12 @@ components:
           example: GHS
         buy:
           type: [string, "null"]
-          description: What you pay, in the quote currency, for 1 unit of the base currency. `null` if there's no rate.
-          example: "12.6250"
+          description: What you pay, in the quote currency, for 1 unit of the base currency. `null` if there's no rate. For reference only while Vaulta only buys USDT from customers.
+          example: "12.6000"
         sell:
           type: [string, "null"]
           description: What you receive, in the quote currency, for 1 unit of the base currency. `null` if there's no rate.
-          example: "11.8800"
+          example: "12.3000"
         updated_at:
           type: [string, "null"]
           format: date-time
