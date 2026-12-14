@@ -18,7 +18,8 @@ info:
     The two environments are completely separate: a live key doesn't work in the sandbox, and a
     sandbox key doesn't work on live. Build and test against the sandbox first. Sandbox rates come
     from the same pricing source as live but may be configured differently, so never use them for
-    real business decisions. **Try it** on this page calls the sandbox only.
+    real business decisions. Examples use the live URL. **Try it** on this page works
+    with the sandbox server selected; live doesn't accept calls from a browser, so call it from your server.
 
     ## Authentication
 

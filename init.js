@@ -3,9 +3,12 @@
 // registry. The page's Content-Security-Policy blocks those hosts as a second line of defence.
 Scalar.createApiReference("#app", {
   url: "openapi.yaml",
-  // Try it and the code samples use the sandbox only: live keys must never be used in a browser,
-  // and api.vaulta.digital doesn't accept browser calls.
-  servers: [{ url: "https://api-sandbox.vaulta.digital/v1", description: "Sandbox (Try it)" }],
+  // Code samples default to live. api.vaulta.digital doesn't accept browser calls (live keys stay
+  // out of browsers), so Try it only works with the sandbox server picked.
+  servers: [
+    { url: "https://api.vaulta.digital/v1", description: "Live" },
+    { url: "https://api-sandbox.vaulta.digital/v1", description: "Sandbox (Try it works here)" },
+  ],
   persistAuth: false,
   telemetry: false,
   agent: { disabled: true },
