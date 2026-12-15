@@ -5,7 +5,7 @@ info:
   summary: Programmatic access to your Vaulta account.
   description: |
     The Vaulta API gives you programmatic access to your Vaulta account. This version covers
-    **exchange rates**: the buy and sell rates Vaulta currently offers its customers. More of the
+    **exchange rates**: what Vaulta pays when you sell USDT to Vaulta. More of the
     API will be documented here as it opens up; everything on this page works today.
 
     ## Environments
@@ -80,17 +80,10 @@ security:
 tags:
   - name: Exchange rates
     description: |
-      Vaulta quotes a **buy** and a **sell** rate for each currency pair, from your point of view
-      as the customer:
+      Vaulta buys USDT from its customers. For each pair, the **sell** rate is what Vaulta pays
+      you, in the quote currency, for each unit of the base currency you sell.
 
-      - **buy**: what you pay, in the quote currency, for 1 unit of the base currency
-      - **sell**: what you receive, in the quote currency, for 1 unit of the base currency
-
-      For `USDT/GHS`, `"buy": "12.6000"` means 1 USDT costs GHS 12.60, and `"sell": "12.3000"`
-      means you get GHS 12.30 for each USDT you sell. `buy` is always at least `sell`.
-
-      **For now Vaulta only buys USDT from customers**: you can sell at the `sell` rate, but buying
-      USDT from Vaulta isn't offered yet. `buy` is published for reference.
+      For `USDT/GHS`, `"sell": "12.3000"` means Vaulta pays you GHS 12.30 for each USDT.
 
       Rates are **indicative**: they show current pricing and are not a binding offer to trade at
       that rate.
@@ -105,8 +98,7 @@ paths:
 
         Each rate carries `updated_at`, when Vaulta last priced it, and `stale`. When `stale` is
         `true`, Vaulta hasn't been able to update the rate recently: show it as out of date or
-        don't use it. When a pair has no rate at all, `buy` and `sell` are `null` and `stale` is
-        `true`.
+        don't use it. When a pair has no rate at all, `sell` is `null` and `stale` is `true`.
 
         Prices are decimal strings with 4 decimal places. Parse them as decimals, not
         floating-point numbers, so you don't lose precision. Times are ISO 8601 in UTC.
@@ -133,7 +125,6 @@ paths:
                   - pair: USDT/GHS
                     base_currency: USDT
                     quote_currency: GHS
-                    buy: "12.6000"
                     sell: "12.3000"
                     updated_at: "2026-12-14T10:12:40.512093+00:00"
                     stale: false
@@ -213,7 +204,7 @@ components:
           description: When this response was made (UTC).
     Rate:
       type: object
-      required: [pair, base_currency, quote_currency, buy, sell, updated_at, stale]
+      required: [pair, base_currency, quote_currency, sell, updated_at, stale]
       properties:
         pair:
           type: string
@@ -221,19 +212,15 @@ components:
           example: USDT/GHS
         base_currency:
           type: string
-          description: The currency being bought or sold.
+          description: The currency you sell to Vaulta.
           example: USDT
         quote_currency:
           type: string
-          description: The currency prices are in.
+          description: The currency Vaulta pays you in.
           example: GHS
-        buy:
-          type: [string, "null"]
-          description: What you pay, in the quote currency, for 1 unit of the base currency. `null` if there's no rate. For reference only while Vaulta only buys USDT from customers.
-          example: "12.6000"
         sell:
           type: [string, "null"]
-          description: What you receive, in the quote currency, for 1 unit of the base currency. `null` if there's no rate.
+          description: What Vaulta pays you, in the quote currency, for 1 unit of the base currency you sell. `null` when there's no rate.
           example: "12.3000"
         updated_at:
           type: [string, "null"]
