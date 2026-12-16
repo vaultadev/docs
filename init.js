@@ -1,14 +1,13 @@
 // Scalar settings for docs.vaulta.digital. Everything that would contact Scalar's own servers is
-// off: no request proxy (Try it calls Vaulta directly), no telemetry, no AI agent, no MCP, no
+// off: no request proxy, no Try it, no telemetry, no AI agent, no MCP, no
 // registry. The page's Content-Security-Policy blocks those hosts as a second line of defence.
 Scalar.createApiReference("#app", {
   url: "openapi.yaml",
-  // Code samples default to live. api.vaulta.digital doesn't accept browser calls (live keys stay
-  // out of browsers), so Try it only works with the sandbox server picked.
-  servers: [
-    { url: "https://api.vaulta.digital/v1", description: "Live" },
-    { url: "https://api-sandbox.vaulta.digital/v1", description: "Sandbox (Try it works here)" },
-  ],
+  // api.vaulta.digital doesn't accept browser calls (keys stay out of browsers), so there is no
+  // Try it: the page shows curl examples to run from a server.
+  servers: [{ url: "https://api.vaulta.digital/v1", description: "Live" }],
+  hideTestRequestButton: true,
+  hideClientButton: true,
   persistAuth: false,
   telemetry: false,
   agent: { disabled: true },

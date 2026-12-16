@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- GitHub Pages can't send security headers, so the policy lives here. Only this site's own
-       files load; the only APIs the page may call are Vaulta's ("Try it"; live refuses browser calls). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://api.vaulta.digital https://api-sandbox.vaulta.digital; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+       files load, and the page calls no APIs (there is no "Try it"). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Vaulta API documentation</title>
-  <meta name="description" content="Reference for the Vaulta API: API keys, environments, errors, rate limits and exchange rates.">
+  <meta name="description" content="Reference for the Vaulta API: API keys, errors, rate limits and exchange rates.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -19,7 +19,6 @@
     <a class="vaulta-logo" href="https://docs.vaulta.digital/"><b>V</b>Vaulta <span>API</span></a>
     <nav>
       <a href="https://dashboard.vaulta.digital">Dashboard</a>
-      <a href="https://yghsfrontend.vaulta.digital">Sandbox dashboard</a>
     </nav>
   </header>
   <div id="app"></div>
